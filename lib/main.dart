@@ -114,7 +114,7 @@ class _MainScreenState extends State<MainScreen> {
               _currentIndex = index;
             });
           },
-          selectedItemColor: Colors.deepPurple[100],
+          selectedItemColor: Colors.deepPurple,
           unselectedItemColor: Colors.deepPurple[100],
           showUnselectedLabels: true,
         ),
