@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wisata_candi_salimalfaruq/data/candi_data.dart';
 import 'package:wisata_candi_salimalfaruq/screens/detail_screen.dart';
 import 'package:wisata_candi_salimalfaruq/screens/home_screen.dart';
@@ -98,17 +98,14 @@ class _MainScreenState extends State<MainScreen> {
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.search, color: Colors.deepPurple,),
-              backgroundColor: Colors.deepPurple,
               label: 'Search',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.favorite, color: Colors.deepPurple,),
-              backgroundColor: Colors.deepPurple,
               label: 'Favorite',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person, color: Colors.deepPurple,),
-              backgroundColor: Colors.deepPurple,
               label: 'Profile',
             ),
           ],
