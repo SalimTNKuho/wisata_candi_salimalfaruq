@@ -5,6 +5,7 @@ import 'package:provider/provider.dart'
 import 'package:wisata_candi_salimalfaruq/providers/favorite_provider.dart';
 import 'package:wisata_candi_salimalfaruq/providers/auth_provider.dart';
 import 'package:wisata_candi_salimalfaruq/widgets/profile_info_item.dart';
+import 'package:wisata_candi_salimalfaruq/screens/sign_in_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -22,10 +23,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   // int favoriteCandiCount = 0;
 
   // TODO: 5. Implementasi fungsi signIn
-  void signIn() {
-    setState(() {
-      isSignedIn = !isSignedIn;
-    });
+  void signIn() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const SignInScreen()),
+    );
   }
 
   // TODO: 6. Implementasi fungsi signOut

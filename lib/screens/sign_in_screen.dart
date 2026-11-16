@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:wisata_candi_salimalfaruq/providers/auth_provider.dart';
+import 'package:wisata_candi_salimalfaruq/screens/sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -23,7 +24,12 @@ class _SignInScreenState extends State<SignInScreen> {
 
   void _signIn() {
     final name = _usernameController.text.trim();
-    if (name.isEmpty) return;
+    if (name.isEmpty) {
+      setState(() {
+        _errorText = 'Nama pengguna tidak boleh kosong';
+      });
+      return;
+    }
     context.read<AuthProvider>().signIn(name);
     Navigator.pop(context);
   }
@@ -76,7 +82,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   // TODO: 7. Pasang ElevatedButton Sign In
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: _signIn,
                     child: const Text('Sign In'),
                   ),
                   // TODO: 8. Pasang TextButton Sign Up
@@ -94,7 +100,15 @@ class _SignInScreenState extends State<SignInScreen> {
                           style: const TextStyle(
                               color: Colors.blue,
                               decoration: TextDecoration.underline),
-                          recognizer: TapGestureRecognizer()..onTap = () {},
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SignUpScreen(),
+                                ),
+                              );
+                            },
                         ),
                       ],
                     ),

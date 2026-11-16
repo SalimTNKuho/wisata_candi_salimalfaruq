@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:wisata_candi_salimalfaruq/screens/sign_in_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -24,6 +25,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _signUp() {
+    final name = _nameController.text.trim();
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (name.isEmpty || username.isEmpty || password.isEmpty) {
+      setState(() {
+        _errorText = 'Semua field harus diisi!';
+      });
+      return;
+    }
+    Navigator.pop(context);
   }
 
   @override
@@ -84,7 +99,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 20),
                   // 4. Tombol Sign Up
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: _signUp,
                     child: const Text('Sign Up'),
                   ),const SizedBox(height: 10),
                   RichText(
@@ -97,7 +112,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           style: const TextStyle(
                               color: Colors.blue,
                               decoration: TextDecoration.underline),
-                          recognizer: TapGestureRecognizer()..onTap = () {},
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SignInScreen(),
+                                ),
+                              );
+                            },
                         ),
                       ],
                     ),
