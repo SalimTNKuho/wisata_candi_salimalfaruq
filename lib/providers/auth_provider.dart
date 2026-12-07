@@ -15,7 +15,7 @@ class AuthProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _isSignedIn = prefs.getBool('isSignedIn') ?? false;
     _username = prefs.getString('username') ?? '';
-    _fullName = prefs.getString('fulname') ?? '';
+    _fullName = prefs.getString('fullname') ?? '';
     notifyListeners();
   }
 

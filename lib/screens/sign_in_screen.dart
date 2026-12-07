@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:encrypt/encrypt.dart' as encrypt;
 import '../providers/auth_provider.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -15,14 +16,16 @@ class _SignInScreenState extends State<SignInScreen> {
   final TextEditingController _passwordController = TextEditingController();
 
   String _errorText = '';
-  bool _isSignedIn = false;
   bool _obscurePassword = true;
 
   void _signIn() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String savedUsername = prefs.getString('username') ?? '';
-    final String savedPassword = prefs.getString('password') ?? '';
-    final String savedFullName = prefs.getString('fulname') ?? '';
+    final String savedUsernameBase64 = prefs.getString('username') ?? '';
+    final String savedPasswordBase64 = prefs.getString('password') ?? '';
+    final String savedFullNameBase64 = prefs.getString('fullname') ?? '';
+    final String savedKeyString = prefs.getString('key') ?? '';
+    final String savedIvString = prefs.getString('iv') ?? '';
+
     final String enteredUsername = _usernameController.text.trim();
     final String enteredPassword = _passwordController.text.trim();
 
@@ -33,36 +36,48 @@ class _SignInScreenState extends State<SignInScreen> {
       return;
     }
 
-    if (savedUsername.isEmpty || savedPassword.isEmpty) {
+    if (savedUsernameBase64.isEmpty ||
+        savedPasswordBase64.isEmpty ||
+        savedKeyString.isEmpty ||
+        savedIvString.isEmpty) {
       setState(() {
         _errorText = 'Pengguna belum terdaftar. Silakan daftar terlebih dahulu.';
       });
       return;
     }
 
-    if (enteredUsername == savedUsername && enteredPassword == savedPassword) {
-      setState(() {
-        _errorText = '';
-        _isSignedIn = true;
-        prefs.setBool('isSignedIn', true);
-      });
+    try {
+      final key = encrypt.Key.fromBase64(savedKeyString);
+      final iv = encrypt.IV.fromBase64(savedIvString);
+      final encrypter = encrypt.Encrypter(encrypt.AES(key));
 
-      // Memperbarui status login di AuthProvider agar ProfileScreen ikut berubah
-      if (mounted) {
-        await context.read<AuthProvider>().signIn(savedUsername, savedFullName);
+      final decryptedUsername = encrypter.decrypt64(savedUsernameBase64, iv: iv);
+      final decryptedPassword = encrypter.decrypt64(savedPasswordBase64, iv: iv);
+      final decryptedFullName = encrypter.decrypt64(savedFullNameBase64, iv: iv);
+
+      if (enteredUsername == decryptedUsername && enteredPassword == decryptedPassword) {
+        setState(() {
+          _errorText = '';
+        });
+
+        // Memperbarui status login di AuthProvider agar ProfileScreen ikut berubah
+        if (mounted) {
+          await context.read<AuthProvider>().signIn(decryptedUsername, decryptedFullName);
+        }
+
+        // Pemanggilan untuk menghapus semua halaman dalam tumpukan navigasi
+        if (mounted) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          Navigator.pushReplacementNamed(context, '/');
+        }
+      } else {
+        setState(() {
+          _errorText = 'Nama pengguna atau kata sandi salah.';
+        });
       }
-
-      // Pemanggilan untuk menghapus semua halaman dalam tumpukan navigasi
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      });
-      // Sign in berhasil, navigasikan ke layar utama
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.pushReplacementNamed(context, '/');
-      });
-    } else {
+    } catch (e) {
       setState(() {
-        _errorText = 'Nama pengguna atau kata sandi salah.';
+        _errorText = 'Terjadi kesalahan saat dekripsi data.';
       });
     }
   }
