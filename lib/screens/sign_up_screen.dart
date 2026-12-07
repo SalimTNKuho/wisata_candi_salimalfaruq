@@ -19,26 +19,36 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool _isSignedUp = false;
   bool _obscurePassword = true;
 
+  // TODO 1: Membuat fungsi _signUp
+  void _signUp() {
+    final name = _nameController.text.trim();
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (password.length < 8 ||
+        !password.contains(RegExp(r'[A-Z]')) ||
+        !password.contains(RegExp(r'[a-z]')) ||
+        !password.contains(RegExp(r'[0-9]')) ||
+        !password.contains(RegExp(r'!@#$%^&*(),.?":{}|<>'))) {
+      setState(() {
+        _errorText = 'Semua field harus diisi!';
+      });
+      return;
+    }
+    print('*** Sign up berhasil!');
+    print('Nama: $name');
+    print('Nama Pengguna: $username');
+    print('Password: $password');
+    Navigator.pop(context);
+  }
+
+  // TODO 2: Membuat fungsi dispose
   @override
   void dispose() {
     _nameController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
-  }
-
-  void _signUp() {
-    final name = _nameController.text.trim();
-    final username = _usernameController.text.trim();
-    final password = _passwordController.text.trim();
-
-    if (name.isEmpty || username.isEmpty || password.isEmpty) {
-      setState(() {
-        _errorText = 'Semua field harus diisi!';
-      });
-      return;
-    }
-    Navigator.pop(context);
   }
 
   @override
