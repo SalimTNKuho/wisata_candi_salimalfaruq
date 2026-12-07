@@ -20,6 +20,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     context.read<AuthProvider>().signOut();
   }
 
+  void _showEditDialog(BuildContext context) {
+    final TextEditingController controller = TextEditingController(
+      text: context.read<AuthProvider>().fullName,
+    );
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Edit Nama'),
+          content: TextField(
+            controller: controller,
+            decoration: const InputDecoration(labelText: 'Nama Lengkap'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (controller.text.trim().isNotEmpty) {
+                  context.read<AuthProvider>().editFullName(controller.text.trim());
+                }
+                Navigator.pop(context);
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final favoriteCount = context.watch<FavoriteProvider>().count;
@@ -92,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label: 'Nama',
                   value: auth.isSignedIn ? auth.fullName : '',
                   showEditIcon: auth.isSignedIn,
-                  onEditPressed: () => debugPrint('Icon edit ditekan'),
+                  onEditPressed: () => _showEditDialog(context),
                   iconColor: Colors.blue,
                 ),
                 const SizedBox(height: 4),
