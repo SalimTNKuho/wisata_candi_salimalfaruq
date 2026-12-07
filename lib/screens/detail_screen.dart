@@ -1,26 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:provider/provider.dart'
-    hide ChangeNotifierProvider, Consumer, Provider;
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wisata_candi_salimalfaruq/models/candi.dart';
 import 'package:wisata_candi_salimalfaruq/providers/favorite_provider.dart';
-import 'package:wisata_candi_salimalfaruq/providers/auth_provider.dart';
-import 'package:wisata_candi_salimalfaruq/screens/profile_screen.dart';
 
-class DetailScreen extends ConsumerWidget {
+class DetailScreen extends StatefulWidget {
   final Candi candi;
-  final ValueNotifier<int> counter = ValueNotifier<int>(0);
-
-  DetailScreen({super.key, required this.candi});
+  const DetailScreen({super.key, required this.candi});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // di ConsumerWidget
-    final favs = ref.watch(favoriteProvider);
-    final isFav = favs.contains(candi.name);
-    final auth = context.watch<AuthProvider>();
+  State<DetailScreen> createState() => _DetailScreenState();
+}
 
+class _DetailScreenState extends State<DetailScreen> {
+  bool isFavorite = false;
+  bool isSignedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkSignInStatus();
+    _loadFavoriteStatus();
+  }
+
+  // Memeriksa status sign in dari SharedPreferences
+  void _checkSignInStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool signedIn = prefs.getBool('isSignedIn') ?? false;
+    setState(() {
+      isSignedIn = signedIn;
+    });
+  }
+
+  // Memeriksa status favorit dari SharedPreferences
+  void _loadFavoriteStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool favorite = prefs.getBool('favorite_${widget.candi.name}') ?? false;
+    setState(() {
+      isFavorite = favorite;
+    });
+  }
+
+  // Menangani klik tombol favorit
+  Future<void> _toggleFavorite() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    // Periksa apakah pengguna sudah sign in
+    if (!isSignedIn) {
+      // Jika belum sign in, arahkan ke SignInScreen
+      if (mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.pushReplacementNamed(context, '/signin');
+        });
+      }
+      return;
+    }
+
+    bool favoriteStatus = !isFavorite;
+    await prefs.setBool('favorite_${widget.candi.name}', favoriteStatus);
+
+    setState(() {
+      isFavorite = favoriteStatus;
+    });
+
+    // Sinkronisasi dengan FavoriteProvider agar jumlah favorit di ProfileScreen ikut terbarui
+    if (mounted) {
+      context.read<FavoriteProvider>().toggle(widget.candi.name);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -32,21 +83,19 @@ class DetailScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20),
-                    child: Hero(
-                      tag: candi.imageAsset,
-                      child: Image.asset(
-                        candi.imageAsset,
-                        width: double.infinity,
-                        height: 300,
-                        fit: BoxFit.cover,
-                      ),
+                    child: Image.asset(
+                      widget.candi.imageAsset,
+                      width: double.infinity,
+                      height: 300,
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
-                // Tombol back kustom (slide berikutnya)
+                // Tombol back kustom
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 32
+                    horizontal: 16,
+                    vertical: 32,
                   ),
                   child: Container(
                     decoration: BoxDecoration(
@@ -76,57 +125,39 @@ class DetailScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        candi.name,
+                        widget.candi.name,
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      Row(
-                        children: [
-                          // menampilkan
-                          ValueListenableBuilder<int>(
-                            valueListenable: counter,
-                            builder: (context, value, child) =>
-                                Text('Favorit: $value'),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              if (!auth.isSignedIn) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Silakan Sign In terlebih dahulu'),
-                                  ),
-                                );
-                                return;
-                              }
-                              // mengubah
-                              counter.value++;
-                              ref
-                                  .read(favoriteProvider.notifier)
-                                  .toggle(candi.name);
-                            },
-                            icon: Icon(
-                              isFav ? Icons.favorite : Icons.favorite_border,
-                              color: isFav ? Colors.red : null,
-                            ),
-                          ),
-                        ],
+                      IconButton(
+                        onPressed: _toggleFavorite,
+                        icon: Icon(
+                          isSignedIn && isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: isSignedIn && isFavorite ? Colors.red : null,
+                        ),
                       ),
                     ],
                   ),
-                  // Info tengah, info bawah
+                  // Info tengah
                   const SizedBox(height: 16),
-                  Row(children: [
-                    const Icon(Icons.place, color: Colors.red),
-                    const SizedBox(width: 8),
-                    const SizedBox(
-                      width: 70,
-                      child: Text('Lokasi',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                    Text(': ${candi.location}'),
-                  ]),
+                  Row(
+                    children: [
+                      const Icon(Icons.place, color: Colors.red),
+                      const SizedBox(width: 8),
+                      const SizedBox(
+                        width: 70,
+                        child: Text(
+                          'Lokasi',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Text(': ${widget.candi.location}'),
+                    ],
+                  ),
                   // Pemisah
                   const SizedBox(height: 16),
                   Divider(color: Colors.deepPurple.shade100),
@@ -135,11 +166,10 @@ class DetailScreen extends ConsumerWidget {
                   // Info bawah
                   const Text(
                     'Deskripsi',
-                    style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
-                  Text(candi.description),
+                  Text(widget.candi.description),
                 ],
               ),
             ),
@@ -151,15 +181,16 @@ class DetailScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Divider(color: Colors.deepPurple.shade100),
-                  const Text('Galeri',
-                      style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Galeri',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 10),
                   SizedBox(
                     height: 100,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemCount: candi.imageUrls.length,
+                      itemCount: widget.candi.imageUrls.length,
                       itemBuilder: (context, index) {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
@@ -169,46 +200,42 @@ class DetailScreen extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                    color: Colors.deepPurple.shade100, width: 2),
+                                  color: Colors.deepPurple.shade100,
+                                  width: 2,
+                                ),
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
                                 child: CachedNetworkImage(
-                                  imageUrl: candi.imageUrls[index],
+                                  imageUrl: widget.candi.imageUrls[index],
                                   width: 120,
                                   height: 120,
                                   fit: BoxFit.cover,
                                   placeholder: (context, url) => Container(
-                                      width: 120, height: 120,
-                                      color: Colors.deepPurple[50]),
+                                    width: 120,
+                                    height: 120,
+                                    color: Colors.deepPurple[50],
+                                  ),
                                   errorWidget: (context, url, error) =>
                                   const Icon(Icons.error),
                                 ),
                               ),
-                            ), // slide berikut
+                            ),
                           ),
                         );
                       },
-                    ), // slide berikut
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  const Text('Tap untuk memperbesar',
-                      style: TextStyle(fontSize: 12, color: Colors.black54)),
+                  const Text(
+                    'Tap untuk memperbesar',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
                 ],
               ),
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => const ProfileScreen()),
-          );
-        },
-        child: const Icon(Icons.person),
       ),
     );
   }
