@@ -29,10 +29,10 @@ class ItemCard extends StatelessWidget {
             // TODO 3: Buat Image sebagai anak dari Column
             Expanded(
               // TODO 7: Implementasi Hero animation
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15), // ini gk ada di slide petunjuk. Namun muncul dalam gambaran terakhir????
-                child: Hero(
-                  tag: candi.imageAsset,
+              child: Hero(
+                tag: candi.imageAsset,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
                   child: Image.asset(
                     candi.imageAsset,
                     width: double.infinity,
