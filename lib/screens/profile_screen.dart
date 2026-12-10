@@ -1,5 +1,8 @@
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wisata_candi_salimalfaruq/providers/auth_provider.dart';
 import 'package:wisata_candi_salimalfaruq/providers/favorite_provider.dart';
 import 'package:wisata_candi_salimalfaruq/widgets/profile_info_item.dart';
@@ -12,6 +15,71 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  String _imageFile = '';
+  final picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfileImage();
+  }
+
+  Future<void> _loadProfileImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedPath = prefs.getString('profile_image_path') ?? '';
+    if (savedPath.isNotEmpty) {
+      setState(() {
+        _imageFile = savedPath;
+      });
+    }
+  }
+
+  Future<void> _getImage(ImageSource source) async {
+    final pickedFile = await picker.pickImage(source: source);
+    if (pickedFile != null) {
+      setState(() {
+        _imageFile = pickedFile.path;
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('profile_image_path', pickedFile.path);
+    }
+  }
+
+  void _showPicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text(
+                'Image Source',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Gallery'),
+              onTap: () {
+                Navigator.of(context).pop();
+                _getImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Camera'),
+              onTap: () {
+                Navigator.of(context).pop();
+                _getImage(ImageSource.camera);
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void signIn() {
     Navigator.pushNamed(context, '/signin');
   }
@@ -86,16 +154,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             shape: BoxShape.circle,
                           ),
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 50,
-                            backgroundImage: AssetImage(
-                              'images/placeholder_image.png',
-                            ),
+                            backgroundImage: auth.isSignedIn &&
+                                    _imageFile.isNotEmpty &&
+                                    File(_imageFile).existsSync()
+                                ? FileImage(File(_imageFile)) as ImageProvider
+                                : const AssetImage(
+                                    'images/placeholder_image.png',
+                                  ),
                           ),
                         ),
                         if (auth.isSignedIn)
                           IconButton(
-                            onPressed: () {},
+                            onPressed: _showPicker,
                             icon: Icon(
                               Icons.camera_alt,
                               color: Colors.deepPurple[50],
@@ -145,13 +217,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 20),
                 auth.isSignedIn
                     ? TextButton(
-                  onPressed: signOut,
-                  child: const Text('Sign Out'),
-                )
+                        onPressed: signOut,
+                        child: const Text('Sign Out'),
+                      )
                     : TextButton(
-                  onPressed: signIn,
-                  child: const Text('Sign In'),
-                ),
+                        onPressed: signIn,
+                        child: const Text('Sign In'),
+                      ),
               ],
             ),
           ),
