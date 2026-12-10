@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wisata_candi_salimalfaruq/data/candi_data.dart';
 import 'package:wisata_candi_salimalfaruq/screens/detail_screen.dart';

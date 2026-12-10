@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wisata_candi_salimalfaruq/models/candi.dart';
 import 'package:wisata_candi_salimalfaruq/screens/detail_screen.dart';
 
