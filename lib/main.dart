@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wisata_candi_salimalfaruq/data/candi_data.dart';
-import 'package:wisata_candi_salimalfaruq/screens/detail_screen.dart';
 import 'package:wisata_candi_salimalfaruq/screens/home_screen.dart';
 import 'package:wisata_candi_salimalfaruq/screens/profile_screen.dart';
 import 'package:wisata_candi_salimalfaruq/screens/sign_in_screen.dart';
@@ -68,7 +66,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MainScreen extends StatefulWidget {
-  MainScreen({super.key});
+  const MainScreen({super.key});
 
   @override
   State<MainScreen> createState() => _MainScreenState();

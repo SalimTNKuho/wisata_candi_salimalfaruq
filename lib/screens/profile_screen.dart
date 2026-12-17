@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wisata_candi_salimalfaruq/providers/auth_provider.dart';
@@ -15,15 +15,18 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  // Tugas P26: Variabel untuk menyimpan path gambar profil dan instance ImagePicker
   String _imageFile = '';
   final picker = ImagePicker();
 
   @override
   void initState() {
     super.initState();
+    // Tugas P26: Memuat path gambar profil yang tersimpan di SharedPreferences saat widget diinisialisasi
     _loadProfileImage();
   }
 
+  // Tugas P26: Fungsi untuk memuat path gambar dari SharedPreferences dengan key 'profile_image_path'
   Future<void> _loadProfileImage() async {
     final prefs = await SharedPreferences.getInstance();
     final savedPath = prefs.getString('profile_image_path') ?? '';
@@ -34,17 +37,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // Tugas P26: Fungsi untuk mengambil gambar dari kamera/galeri dan menyimpan path-nya ke SharedPreferences
   Future<void> _getImage(ImageSource source) async {
     final pickedFile = await picker.pickImage(source: source);
     if (pickedFile != null) {
+      if (!mounted) return;
       setState(() {
         _imageFile = pickedFile.path;
       });
+      // Simpan path dari gambar dengan nama 'profile_image_path' ke dalam SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('profile_image_path', pickedFile.path);
     }
   }
 
+  // Tugas P26: Opsi pemilih sumber gambar (Galeri atau Kamera) menggunakan ModalBottomSheet
   void _showPicker() {
     showModalBottomSheet(
       context: context,
@@ -156,6 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           child: CircleAvatar(
                             radius: 50,
+                            // Tugas P26: Menampilkan gambar profil jika ada, atau placeholder jika belum ada
                             backgroundImage: auth.isSignedIn &&
                                     _imageFile.isNotEmpty &&
                                     File(_imageFile).existsSync()
@@ -165,6 +173,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                           ),
                         ),
+                        // Tugas P26: IconButton kamera untuk memicu pengembilan gambar
                         if (auth.isSignedIn)
                           IconButton(
                             onPressed: _showPicker,
